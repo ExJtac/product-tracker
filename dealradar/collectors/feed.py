@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from ..models import PriceObservation, utc_now
+from ..money import optional_price_to_cents
 
 
 ALIASES = {
@@ -48,16 +49,6 @@ def _pick(row: dict[str, Any], field: str) -> Any:
         if value is not None and str(value).strip() != "":
             return value
     return None
-
-
-def _price_cents(value: Any) -> int | None:
-    if value is None or str(value).strip() == "":
-        return None
-    cleaned = re.sub(r"[^0-9.\-]", "", str(value))
-    try:
-        return round(float(cleaned) * 100)
-    except (TypeError, ValueError):
-        return None
 
 
 def _truth(value: Any) -> bool | None:
@@ -125,7 +116,7 @@ class ApprovedFeedCollector:
         row = _normalized_row(raw_row)
         product_id = _pick(row, "product_id")
         title = _pick(row, "title")
-        price = _price_cents(_pick(row, "price"))
+        price = optional_price_to_cents(_pick(row, "price"), "Feed price")
         url = _pick(row, "url")
         missing = [
             name
@@ -151,7 +142,7 @@ class ApprovedFeedCollector:
             product_id=str(product_id),
             title=str(title),
             price_cents=int(price),
-            regular_price_cents=_price_cents(_pick(row, "regular_price")),
+            regular_price_cents=optional_price_to_cents(_pick(row, "regular_price"), "Feed regular price"),
             category=str(_pick(row, "category") or "Uncategorized"),
             currency="USD",
             url=str(url),

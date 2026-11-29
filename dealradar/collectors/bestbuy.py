@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from ..models import PriceObservation
+from ..money import price_to_cents
 
 
 class BestBuyAPIError(RuntimeError):
@@ -85,8 +86,8 @@ class BestBuyCollector:
         self, product: dict[str, Any], minimum_discount_percent: int
     ) -> PriceObservation | None:
         try:
-            price_cents = round(float(product["salePrice"]) * 100)
-            regular_price_cents = round(float(product["regularPrice"]) * 100)
+            price_cents = price_to_cents(product["salePrice"])
+            regular_price_cents = price_to_cents(product["regularPrice"])
             sku = str(product["sku"])
             title = str(product["name"])
         except (KeyError, TypeError, ValueError):

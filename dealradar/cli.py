@@ -12,6 +12,7 @@ from .dashboard import serve
 from .database import PriceDatabase
 from .demo import seed_demo
 from .models import PriceObservation, utc_now
+from .money import price_to_cents
 from .service import DealRadar
 from .settings import ProductTrackerSettings
 
@@ -60,17 +61,17 @@ def command_scan(args: argparse.Namespace) -> int:
 def _observation_from_dict(item: dict) -> PriceObservation:
     price_cents = item.get("price_cents")
     if price_cents is None:
-        price_cents = round(float(item["price"]) * 100)
+        price_cents = price_to_cents(item["price"])
     regular_cents = item.get("regular_price_cents")
     if regular_cents is None and item.get("regular_price") is not None:
-        regular_cents = round(float(item["regular_price"]) * 100)
+        regular_cents = price_to_cents(item["regular_price"])
     observed_at = item.get("observed_at")
     return PriceObservation(
         retailer=str(item["retailer"]),
         product_id=str(item["product_id"]),
         title=str(item["title"]),
-        price_cents=int(price_cents),
-        regular_price_cents=int(regular_cents) if regular_cents is not None else None,
+        price_cents=price_cents,
+        regular_price_cents=regular_cents,
         category=str(item.get("category", "Uncategorized")),
         currency=str(item.get("currency", "USD")),
         url=str(item["url"]),

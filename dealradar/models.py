@@ -4,6 +4,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
+from .money import validate_cents
+
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
@@ -27,10 +29,9 @@ class PriceObservation:
     variant_group: str | None = None
 
     def __post_init__(self) -> None:
-        if self.price_cents < 0:
-            raise ValueError("price_cents cannot be negative")
-        if self.regular_price_cents is not None and self.regular_price_cents < 0:
-            raise ValueError("regular_price_cents cannot be negative")
+        validate_cents(self.price_cents, "price_cents")
+        if self.regular_price_cents is not None:
+            validate_cents(self.regular_price_cents, "regular_price_cents")
         if self.observed_at.tzinfo is None:
             object.__setattr__(self, "observed_at", self.observed_at.replace(tzinfo=timezone.utc))
 

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from datetime import timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
@@ -10,6 +9,7 @@ from urllib.parse import urlparse
 from .collectors import BestBuyAPIError, BestBuyCollector
 from .database import PriceDatabase
 from .models import PriceObservation, utc_now
+from .money import price_to_cents
 from .secrets import LocalSecrets
 from .service import DealRadar
 
@@ -123,16 +123,6 @@ refresh().catch(()=>{document.querySelector('#status').textContent='Could not lo
 </script></body></html>"""
 
 
-def _money_to_cents(value: object, field: str) -> int:
-    try:
-        amount = Decimal(str(value).replace("$", "").replace(",", "").strip())
-    except (InvalidOperation, ValueError):
-        raise ValueError(f"{field} must be a valid price") from None
-    if not amount.is_finite() or amount < 0:
-        raise ValueError(f"{field} must be zero or greater")
-    return int((amount * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
-
-
 def candidate_observation(payload: dict, *, location: str) -> PriceObservation:
     retailer = str(payload.get("retailer", "")).strip()
     title = str(payload.get("title", "")).strip()
@@ -142,8 +132,8 @@ def candidate_observation(payload: dict, *, location: str) -> PriceObservation:
     parsed_url = urlparse(url)
     if parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc:
         raise ValueError("Product link must start with http:// or https://")
-    price_cents = _money_to_cents(payload.get("price"), "Current price")
-    regular_price_cents = _money_to_cents(
+    price_cents = price_to_cents(payload.get("price"), "Current price")
+    regular_price_cents = price_to_cents(
         payload.get("regular_price"), "Regular price"
     )
     if regular_price_cents <= price_cents:

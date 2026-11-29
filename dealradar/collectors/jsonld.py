@@ -6,6 +6,7 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 from ..models import PriceObservation
+from ..money import optional_price_to_cents
 
 
 class _JsonLdParser(HTMLParser):
@@ -61,15 +62,6 @@ def _first_offer(product: dict) -> dict:
     return offers if isinstance(offers, dict) else {}
 
 
-def _price_to_cents(value: object) -> int | None:
-    if value is None:
-        return None
-    try:
-        return round(float(str(value).replace(",", "")) * 100)
-    except (TypeError, ValueError):
-        return None
-
-
 class JsonLdCollector:
     """Collects product data from pages that publish Schema.org Product JSON-LD."""
 
@@ -112,7 +104,9 @@ class JsonLdCollector:
             raise ValueError(f"No Schema.org Product data found at {url}")
 
         offer = _first_offer(product)
-        price = _price_to_cents(offer.get("price") or offer.get("lowPrice"))
+        price = optional_price_to_cents(
+            offer["price"] if offer.get("price") is not None else offer.get("lowPrice")
+        )
         if price is None:
             raise ValueError(f"No product price found at {url}")
 
@@ -127,8 +121,10 @@ class JsonLdCollector:
         )
         availability = str(offer.get("availability", "")).lower()
         in_stock = not availability or "outofstock" not in availability
-        regular_price = _price_to_cents(
-            offer.get("highPrice") or product.get("regularPrice") or product.get("listPrice")
+        regular_price = optional_price_to_cents(
+            next((value for value in (
+                offer.get("highPrice"), product.get("regularPrice"), product.get("listPrice")
+            ) if value is not None), None)
         )
 
         category = product.get("category", "Uncategorized")

@@ -144,6 +144,14 @@ Import it with:
 dealradar import observations.json
 ```
 
+Prices use decimal rounding to the nearest cent (half up) consistently across
+manual entry, JSON imports, approved feeds and retailer collectors. Plain amounts,
+scientific notation, and correctly grouped USD prices such as `$1,299.99` are
+accepted. Malformed text, invalid comma grouping, negative amounts, nonfinite
+values and amounts too large to store are rejected rather than turned into deals.
+If using `price_cents` or `regular_price_cents`, provide JSON integers; fractional
+cents, booleans and strings are rejected. An explicit zero price stays zero.
+
 ## Scoring
 
 The score is deliberately explainable. Deal Radar looks for:
