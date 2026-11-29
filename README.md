@@ -166,6 +166,10 @@ Scores of 40–59 are **notable**, 60–84 are **excellent**, and 85–100 are *
 
 ## Tests
 
+The [public test workflow](https://github.com/ExJtac/product-tracker/actions/workflows/tests.yml)
+runs on Python 3.10 and 3.13 for main-branch pushes and pull requests. The tests
+use synthetic retailer responses and temporary databases; no API key is needed.
+
 ```bash
 python3 -m unittest discover -s tests -v
 ```
