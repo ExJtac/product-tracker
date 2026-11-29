@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.db*
+*.sqlite*
+.env
+.env.*
+*.log
+.DS_Store
+.dealradar-secrets.json

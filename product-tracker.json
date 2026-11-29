@@ -1,0 +1,7 @@
+{
+  "market_zip": "79938",
+  "online_only": true,
+  "minimum_score": 40,
+  "minimum_discount_percent": 50,
+  "notes": "ZIP is used for price and fulfillment context. Known store-only items are hidden."
+}

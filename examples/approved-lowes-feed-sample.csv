@@ -1,0 +1,4 @@
+Product ID,Title,Sale Price,List Price,Product URL,Category,Availability,Fulfillment,Model Number,Parent SKU
+demo-knob-online,Demo Brass Passage Door Knob,$2.98,$29.98,https://www.lowes.com/example/demo-knob-online,Door Hardware,In Stock,Shipping Available,MODEL-KNOB-BRASS,DEMO-KNOBS
+demo-knob-store,Demo Nickel Passage Door Knob,$3.98,$31.98,https://www.lowes.com/example/demo-knob-store,Door Hardware,In Stock,Pickup Only,MODEL-KNOB-NICKEL,DEMO-KNOBS
+demo-light,Demo LED Shop Light,$32.98,$34.98,https://www.lowes.com/example/demo-light,Lighting,In Stock,Delivery Available,MODEL-LIGHT-01,
